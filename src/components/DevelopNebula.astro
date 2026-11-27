@@ -4,7 +4,7 @@
 </div>
 
 <style>
-  .nebula { position: absolute; right: 0; top: 50%; width: min(56%, 780px); height: 270px; transform: translateY(-50%); pointer-events: none; overflow: hidden; }
+  .nebula { position: absolute; right: 0; top: 50%; width: min(56%, 780px); height: 270px; transform: translateY(-50%); pointer-events: auto; overflow: hidden; }
   canvas { display: block; width: 100%; height: 100%; }
   .nebula-label { position: absolute; bottom: 12%; right: 5%; font: 10px/1.4 monospace; letter-spacing: .2em; color: #79b7aa; opacity: .65; }
   @media (max-width: 700px) { .nebula { position: relative; top: auto; right: auto; transform: none; width: 100%; height: 160px; margin-top: 20px; } }
@@ -20,6 +20,13 @@
       let frame = 0;
       let points: {x:number; y:number; nx:number; ny:number; size:number; phase:number}[] = [];
       let width = 0, height = 0, start = 0;
+      let blend = 0;
+      let hovering = false;
+      const hoverDevice = matchMedia('(hover: hover) and (pointer: fine)');
+      const area = canvas.parentElement!;
+      area.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') hovering = true; });
+      area.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') hovering = false; });
+      window.addEventListener('blur', () => { hovering = false; });
       const resize = () => {
         const rect = canvas.getBoundingClientRect();
         width = rect.width; height = rect.height;
@@ -46,13 +53,15 @@
         if (!start) start = time;
         ctx.clearRect(0, 0, width, height);
         const cycle = ((time - start) % 12000) / 12000;
-        const blend = cycle < .25 ? 0 : cycle < .42 ? (cycle - .25) / .17 : cycle < .72 ? 1 : cycle < .9 ? 1 - (cycle - .72) / .18 : 0;
+        const automatic = cycle < .25 ? 0 : cycle < .42 ? (cycle - .25) / .17 : cycle < .72 ? 1 : cycle < .9 ? 1 - (cycle - .72) / .18 : 0;
+        const target = hoverDevice.matches ? Number(hovering) : automatic;
+        blend += (target - blend) * .045;
         const smooth = blend * blend * (3 - 2 * blend);
         for (const p of points) {
           const drift = (1 - smooth) * 4;
           const x = p.nx + (p.x - p.nx) * smooth + Math.sin(time / 2200 + p.phase) * drift;
           const y = p.ny + (p.y - p.ny) * smooth + Math.cos(time / 2700 + p.phase) * drift;
-          ctx.fillStyle = `rgba(157, 224, 208, ${.24 + .58 * smooth})`;
+          ctx.fillStyle = `rgba(137, 245, 220, ${.42 + .54 * smooth})`;
           ctx.beginPath(); ctx.arc(x, y, p.size, 0, Math.PI * 2); ctx.fill();
         }
         frame = requestAnimationFrame(draw);
