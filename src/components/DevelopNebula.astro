@@ -1,0 +1,71 @@
+<div class="nebula" aria-hidden="true">
+  <canvas data-nebula></canvas>
+  <span class="nebula-label">IDEAS · FORM · BUILD</span>
+</div>
+
+<style>
+  .nebula { position: absolute; right: 0; top: 50%; width: min(56%, 780px); height: 270px; transform: translateY(-50%); pointer-events: none; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .nebula-label { position: absolute; bottom: 12%; right: 5%; font: 10px/1.4 monospace; letter-spacing: .2em; color: #79b7aa; opacity: .65; }
+  @media (max-width: 700px) { .nebula { position: relative; top: auto; right: auto; transform: none; width: 100%; height: 160px; margin-top: 20px; } }
+  @media (prefers-reduced-motion: reduce) { .nebula { display: none; } }
+</style>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-nebula]');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      let frame = 0;
+      let points: {x:number; y:number; nx:number; ny:number; size:number; phase:number}[] = [];
+      let width = 0, height = 0, start = 0;
+      const resize = () => {
+        const rect = canvas.getBoundingClientRect();
+        width = rect.width; height = rect.height;
+        const scale = Math.min(devicePixelRatio || 1, 2);
+        canvas.width = width * scale; canvas.height = height * scale;
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = `800 ${Math.min(width * .14, 82)}px system-ui`;
+        ctx.fillStyle = '#fff';
+        ctx.fillText('DEVELOP', width / 2, height / 2, width * .88);
+        const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        const targets: {x:number; y:number}[] = [];
+        for (let y = 0; y < height; y += 4) for (let x = 0; x < width; x += 4) {
+          if (data[(Math.floor(y * scale) * canvas.width + Math.floor(x * scale)) * 4 + 3] > 100) targets.push({ x, y });
+        }
+        points = targets.filter((_, i) => i % Math.max(1, Math.ceil(targets.length / 750)) === 0).map(t => {
+          const angle = Math.random() * Math.PI * 2;
+          const radius = Math.sqrt(Math.random());
+          return { x:t.x, y:t.y, nx:width / 2 + Math.cos(angle) * radius * width * .35, ny:height / 2 + Math.sin(angle) * radius * height * .35, size:Math.random() * 1.4 + .4, phase:Math.random() * 6 };
+        });
+      };
+      const draw = (time:number) => {
+        if (!start) start = time;
+        ctx.clearRect(0, 0, width, height);
+        const cycle = ((time - start) % 12000) / 12000;
+        const blend = cycle < .25 ? 0 : cycle < .42 ? (cycle - .25) / .17 : cycle < .72 ? 1 : cycle < .9 ? 1 - (cycle - .72) / .18 : 0;
+        const smooth = blend * blend * (3 - 2 * blend);
+        for (const p of points) {
+          const drift = (1 - smooth) * 4;
+          const x = p.nx + (p.x - p.nx) * smooth + Math.sin(time / 2200 + p.phase) * drift;
+          const y = p.ny + (p.y - p.ny) * smooth + Math.cos(time / 2700 + p.phase) * drift;
+          ctx.fillStyle = `rgba(157, 224, 208, ${.24 + .58 * smooth})`;
+          ctx.beginPath(); ctx.arc(x, y, p.size, 0, Math.PI * 2); ctx.fill();
+        }
+        frame = requestAnimationFrame(draw);
+      };
+      const update = () => {
+        cancelAnimationFrame(frame);
+        if (!motion.matches && !document.hidden) { resize(); start = 0; frame = requestAnimationFrame(draw); }
+        else ctx.clearRect(0, 0, width, height);
+      };
+      const observer = new ResizeObserver(update);
+      observer.observe(canvas);
+      motion.addEventListener('change', update);
+      document.addEventListener('visibilitychange', update);
+    }
+  }
+</script>

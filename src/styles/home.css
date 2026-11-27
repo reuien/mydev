@@ -93,3 +93,5 @@
 @media (prefers-reduced-motion: reduce) {
   .workspace-actions a, .system-commands a, .system-commands .command-arrow, .activity-grid > a { transition: none; }
 }
+
+.profile-line { margin: 20px 0 0; color: var(--signal); font: 10px/1.6 monospace; letter-spacing: .16em; }
