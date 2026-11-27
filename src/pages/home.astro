@@ -41,8 +41,14 @@ const latestPost = posts?.items[0];
         <div class="workspace-copy">
           <p class="eyebrow"><span aria-hidden="true">01 /</span> IDEAS INTO SYSTEMS</p>
           <h1 id="home-title" lang="en">Build systems<br/>that explain<br/><span>themselves.</span></h1>
-          <p class="workspace-intro">你好，我是 {author.name}。我关注 Go 后端开发、并发调度与 AI 应用。<br class="intro-break"/>这里记录我构建的项目、阅读的论文，以及一路上的思考。</p>
-          <p class="profile-line">GO / WORKFLOWS / READING NOTES</p>
+          <section class="profile-readme" aria-label="个人介绍">
+            <div class="profile-readme-heading"><span><span aria-hidden="true">▸</span> README.md</span><a href="https://github.com/reuien" target="_blank" rel="noopener noreferrer" aria-label="访问 Reuien 的 GitHub 主页（新窗口）">GITHUB ↗</a></div>
+            <div class="profile-readme-body">
+              <p class="profile-greeting"><span aria-hidden="true"># </span>你好，我是 <strong>{author.name}</strong><span class="profile-prompt" aria-hidden="true">_</span></p>
+              <p class="workspace-intro">关注 Go 后端开发、并发调度与 AI 应用。<br/>记录构建的项目、读过的论文和一路上的思考。</p>
+              <ul class="profile-tags" aria-label="关注方向"><li>GO</li><li>BACKEND</li><li>WORKFLOWS</li><li>READING NOTES</li></ul>
+            </div>
+          </section>
           <div class="workspace-actions">
             <a class="home-primary-action" href="/projects">探索项目 <span aria-hidden="true">↗</span></a>
             <a class="home-secondary-action" href="/blog">阅读文章 <span aria-hidden="true">→</span></a>

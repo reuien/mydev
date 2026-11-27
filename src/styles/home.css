@@ -94,4 +94,15 @@
   .workspace-actions a, .system-commands a, .system-commands .command-arrow, .activity-grid > a { transition: none; }
 }
 
-.profile-line { margin: 20px 0 0; color: var(--signal); font: 10px/1.6 monospace; letter-spacing: .16em; }
+ .profile-readme { max-width: 510px; margin-top: 30px; border: 1px solid rgba(155, 224, 207, .17); background: rgba(11, 25, 28, .56); }
+.profile-readme-heading { display: flex; justify-content: space-between; gap: 20px; padding: 10px 15px; border-bottom: 1px solid rgba(155, 224, 207, .12); color: #93a8a6; font: 10px/1.4 monospace; letter-spacing: .1em; }
+.profile-readme-heading span span { color: var(--signal); }
+.profile-readme-heading a { color: var(--signal); text-decoration: none; }
+.profile-readme-heading a:hover { text-decoration: underline; }
+.profile-readme-body { padding: 17px 18px 20px; }
+.profile-greeting { margin: 0; color: #dcebe6; font: 15px/1.6 monospace; }
+.profile-greeting > span:first-child, .profile-prompt { color: var(--signal); }
+.profile-readme .workspace-intro { margin: 8px 0 0; font-size: 14px; line-height: 1.8; }
+.profile-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; padding: 0; list-style: none; }
+.profile-tags li { padding: 4px 7px; border: 1px solid rgba(155, 224, 207, .2); color: #a7d9cd; font: 10px/1.2 monospace; letter-spacing: .06em; }
+@media (max-width: 700px) { .profile-readme { margin-top: 26px; } .profile-readme-body { padding: 15px; } }
