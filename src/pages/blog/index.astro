@@ -34,7 +34,8 @@ const pages=Math.ceil(result.total/pageSize);
   ) : <>
   <header class="page-head blog-index-head">
     <div>
-      <h1>Writing</h1>
+      <p class="eyebrow">FIELD NOTES / 思考与记录</p>
+      <h1>Writing<span class="writing-period">.</span></h1>
       <p>技术选择、有价值的失败，以及值得长期保留的想法。</p>
     </div>
     <p class="blog-count"><strong>{String(result.total).padStart(2, '0')}</strong><span>篇公开文章</span></p>

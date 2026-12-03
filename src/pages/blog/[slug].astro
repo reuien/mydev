@@ -20,11 +20,15 @@ try {
 }
 if(!post && !unavailable) Astro.response.status=404;
 const document=post ? await renderMarkdownDocument(post.bodyMarkdown) : { html: '', headings: [] };
-const readingMinutes = post ? Math.max(1, Math.ceil(post.bodyMarkdown.trim().split(/\s+/).filter(Boolean).length / 180)) : 0;
+const plainText = post?.bodyMarkdown ?? '';
+const cjkCount = (plainText.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu) ?? []).length;
+const otherWords = (plainText.replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu, ' ').match(/[\p{L}\p{N}]+/gu) ?? []).length;
+const readingMinutes = post ? Math.max(1, Math.ceil(cjkCount / 400 + otherWords / 200)) : 0;
 const publishedDate = post?.publishedAt ? new Date(post.publishedAt) : null;
 ---
 <SiteLayout title={post?`${post.title} — MyDev`:unavailable?'Service unavailable — MyDev':'Post not found — MyDev'} description={post?.excerpt??'请求的文章不存在。'}>
   {unavailable ? <header class="page-head"><p class="eyebrow">503 / Temporary fault</p><h1>Signal lost.</h1><p>文章服务暂时不可用，请稍后重试。</p></header> : post ? <>
+    <div class="reading-progress" aria-hidden="true"><span data-reading-progress></span></div>
     <header class="article-head">
       <a class="back-link" href="/blog">← 返回文章列表</a>
       <p class="eyebrow">Writing / 文章</p>
@@ -39,7 +43,7 @@ const publishedDate = post?.publishedAt ? new Date(post.publishedAt) : null;
       <aside class="article-rail" aria-label="文章章节" data-floating-outline>
         <button type="button" class="outline-drag-handle" aria-label="拖动章节窗，方向键调整位置" data-outline-drag>⠿ 拖动目录</button>
         <details class="article-outline" open>
-          <summary><span>章节分析</span><b>{document.headings.length}</b></summary>
+          <summary><span>文章目录</span><b>{document.headings.length}</b></summary>
           {document.headings.length ? (
             <ol>
               {document.headings.map((heading) => (
@@ -59,6 +63,23 @@ const publishedDate = post?.publishedAt ? new Date(post.publishedAt) : null;
 </SiteLayout>
 
 <script>
+  const progress = document.querySelector<HTMLElement>('[data-reading-progress]');
+  const article = document.querySelector<HTMLElement>('#article-content');
+  if (progress && article) {
+    let scheduled = false;
+    const updateProgress = () => {
+      scheduled = false;
+      const rect = article.getBoundingClientRect();
+      const distance = Math.max(1, rect.height - window.innerHeight * .6);
+      const ratio = Math.max(0, Math.min(1, (window.innerHeight * .25 - rect.top) / distance));
+      progress.style.transform = `scaleX(${ratio})`;
+    };
+    const scheduleProgress = () => { if (!scheduled) { scheduled = true; requestAnimationFrame(updateProgress); } };
+    window.addEventListener('scroll', scheduleProgress, { passive: true });
+    window.addEventListener('resize', scheduleProgress);
+    new ResizeObserver(scheduleProgress).observe(article);
+    updateProgress();
+  }
   const panel = document.querySelector<HTMLElement>('[data-floating-outline]');
   const handle = panel?.querySelector<HTMLButtonElement>('[data-outline-drag]');
   if (panel && handle) {
